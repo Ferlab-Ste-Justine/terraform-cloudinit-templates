@@ -1,0 +1,10 @@
+#cloud-config
+merge_how:
+ - name: list
+   settings: [append, no_replace]
+ - name: dict
+   settings: [no_replace, recurse_list]
+
+runcmd:
+  - sed -i -e 's/Update-Package-Lists "1"/Update-Package-Lists "0"/' -e 's/Download-Upgradeable-Packages "1"/Download-Upgradeable-Packages "0"/' -e 's/Unattended-Upgrade "1"/Unattended-Upgrade "0"/' /etc/apt/apt.conf.d/20auto-upgrades
+  - systemctl mask --now unattended-upgrades unattended-upgrades.timer apt-daily.timer apt-daily-upgrade.timer
