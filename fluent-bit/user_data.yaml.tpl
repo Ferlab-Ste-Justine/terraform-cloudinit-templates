@@ -26,11 +26,32 @@ write_files:
         command     = ""
       }
 %{ endif ~}
+%{ if fluentbit.outputs.forward != null && fluentbit.outputs.forward.ca_cert != null ~}
   - path: /etc/fluent-bit-customization/forward_ca.crt
     owner: root:root
     permissions: "0444"
     content: |
-      ${indent(6, fluentbit.forward.ca_cert)}
+      ${indent(6, fluentbit.outputs.forward.ca_cert)}
+%{ endif ~}
+%{ if fluentbit.outputs.opensearch != null && fluentbit.outputs.opensearch.tls != null && fluentbit.outputs.opensearch.tls.ca_cert != null ~}
+  - path: /etc/fluent-bit-customization/opensearch_ca.crt
+    owner: root:root
+    permissions: "0444"
+    content: |
+      ${indent(6, fluentbit.outputs.opensearch.tls.ca_cert)}
+%{ endif ~}
+%{ if fluentbit.outputs.opensearch != null && fluentbit.outputs.opensearch.tls != null && fluentbit.outputs.opensearch.tls.client_cert != null ~}
+  - path: /etc/fluent-bit-customization/opensearch_client.crt
+    owner: root:root
+    permissions: "0444"
+    content: |
+      ${indent(6, fluentbit.outputs.opensearch.tls.client_cert)}
+  - path: /etc/fluent-bit-customization/opensearch_client.key
+    owner: root:root
+    permissions: "0444"
+    content: |
+      ${indent(6, fluentbit.outputs.opensearch.tls.client_key)}
+%{ endif ~}
   - path: /etc/fluent-bit-customization/default-config/default-variables.conf
     owner: root:root
     permissions: "0444"

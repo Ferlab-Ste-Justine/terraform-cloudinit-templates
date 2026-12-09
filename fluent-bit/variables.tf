@@ -7,25 +7,55 @@ variable "fluentbit" {
   description = "Fluent-bit configurations"
   sensitive   = true
   type = object({
-    metrics = object({
+    metrics = optional(object({
       enabled = bool
       port    = number
+    }), {
+      enabled = false
+      port    = -1
     })
-    systemd_services = list(object({
-      tag     = string
-      service = string
-    }))
-    log_files = list(object({
-      tag            = string
-      path           = string
-      read_from_head = bool
-    }))
-    forward = object({
-      domain    = string
-      port      = number
-      hostname  = string
-      shared_key = string
-      ca_cert   = string
+    inputs = object({
+      systemd_services = optional(list(object({
+        tag     = string
+        service = string
+      })), [])
+      log_files = optional(list(object({
+        tag            = string
+        path           = string
+        read_from_head = bool
+      })), [])
+    })
+    outputs = object({
+      forward = optional(object({
+        domain    = string
+        port      = number
+        hostname  = string
+        shared_key = string
+        ca_cert   = optional(string)
+      }))
+      opensearch = optional(object({
+        host   = string
+        port   = number
+        index  = string
+        tls = optional(object({
+          ca_cert         = optional(string)
+          client_cert     = optional(string)
+          client_key      = optional(string)
+          vhost           = optional(string)
+        }), {})
+        auth = optional(object({
+            basic = optional(object({
+              username = string
+              password = string
+            }))
+
+            aws = optional(object({
+              region       = string
+              role_arn     = optional(string)
+              service_name = optional(string, "es")
+            }))
+        }), {})
+      }))
     })
   })
 }

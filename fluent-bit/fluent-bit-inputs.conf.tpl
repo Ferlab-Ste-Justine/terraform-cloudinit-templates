@@ -1,4 +1,4 @@
-%{ for service in fluentbit.systemd_services ~}
+%{ for service in fluentbit.inputs.systemd_services ~}
 [INPUT]
     Name           systemd
     Tag            ${service.tag}
@@ -7,7 +7,7 @@
     Mem_Buf_Limit  10MB
 %{ endfor ~}
 
-%{ for file in fluentbit.log_files ~}
+%{ for file in fluentbit.inputs.log_files ~}
 [INPUT]
     Name             tail
     Tag              ${file.tag}
