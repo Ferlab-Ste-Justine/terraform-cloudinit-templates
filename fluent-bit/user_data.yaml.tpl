@@ -15,7 +15,7 @@ users:
 %{ endif ~}
 
 write_files:
-%{ if install_dependencies && package_manager == "dnf" ~}
+%{ if install_dependencies && package_manager == "dnf" && fluentbit_rpm_url == "" ~}
   - path: /etc/yum.repos.d/fluent-bit.repo
     owner: root:root
     permissions: "0444"
@@ -145,10 +145,14 @@ packages:
 runcmd:
 %{ if install_dependencies && package_manager == "dnf" ~}
 #Install fluentbit
+%{ if fluentbit_rpm_url != "" ~}
+  - dnf install -y ${fluentbit_rpm_url}
+%{ else ~}
 %{ if fluentbit_version != "" ~}
   - dnf install -y fluent-bit-${fluentbit_version}
 %{ else ~}
   - dnf install -y fluent-bit
+%{ endif ~}
 %{ endif ~}
 %{ endif ~}
 %{ if install_dependencies && package_manager == "apt" ~}

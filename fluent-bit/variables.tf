@@ -71,6 +71,12 @@ variable "package_manager" {
   }
 }
 
+variable "fluentbit_rpm_url" {
+  description = "URL of the fluent-bit rpm to install when package_manager is dnf; empty uses the public Fluent Bit repository"
+  type        = string
+  default     = ""
+}
+
 variable "fluentbit_version" {
   description = "Version of fluent-bit to install (empty = latest; default is known to work with the config)"
   type        = string
