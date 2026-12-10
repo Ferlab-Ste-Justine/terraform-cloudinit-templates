@@ -15,6 +15,18 @@ users:
 %{ endif ~}
 
 write_files:
+%{ if install_dependencies && package_manager == "dnf" ~}
+  - path: /etc/yum.repos.d/fluent-bit.repo
+    owner: root:root
+    permissions: "0444"
+    content: |
+      [fluent-bit]
+      name = Fluent Bit
+      baseurl = https://packages.fluentbit.io/amazonlinux/2023/
+      gpgcheck=1
+      gpgkey=https://packages.fluentbit.io/fluentbit.key
+      enabled=1
+%{ endif ~}
 %{ if vault_agent_integration.enabled ~}
   - path: ${vault_agent_integration.agent_config_path}/templates/${vault_agent_integration.config_name_prefix}-fluentbit.hcl
     owner: root:root
@@ -26,21 +38,21 @@ write_files:
         command     = ""
       }
 %{ endif ~}
-%{ if fluentbit.outputs.forward != null && fluentbit.outputs.forward.ca_cert != null ~}
+%{ if try(fluentbit.outputs.forward.ca_cert, null) != null ~}
   - path: /etc/fluent-bit-customization/forward_ca.crt
     owner: root:root
     permissions: "0444"
     content: |
       ${indent(6, fluentbit.outputs.forward.ca_cert)}
 %{ endif ~}
-%{ if fluentbit.outputs.opensearch != null && fluentbit.outputs.opensearch.tls != null && fluentbit.outputs.opensearch.tls.ca_cert != null ~}
+%{ if try(fluentbit.outputs.opensearch.tls.ca_cert, null) != null ~}
   - path: /etc/fluent-bit-customization/opensearch_ca.crt
     owner: root:root
     permissions: "0444"
     content: |
       ${indent(6, fluentbit.outputs.opensearch.tls.ca_cert)}
 %{ endif ~}
-%{ if fluentbit.outputs.opensearch != null && fluentbit.outputs.opensearch.tls != null && fluentbit.outputs.opensearch.tls.client_cert != null ~}
+%{ if try(fluentbit.outputs.opensearch.tls.client_cert, null) != null ~}
   - path: /etc/fluent-bit-customization/opensearch_client.crt
     owner: root:root
     permissions: "0444"
@@ -125,16 +137,24 @@ write_files:
       [Install]
       WantedBy=multi-user.target
 
-%{ if install_dependencies ~}
+%{ if install_dependencies && package_manager == "apt" ~}
 packages:
   - curl
 %{ endif ~}
 
 runcmd:
-%{ if install_dependencies ~}
+%{ if install_dependencies && package_manager == "dnf" ~}
+#Install fluentbit
+%{ if fluentbit_version != "" ~}
+  - dnf install -y fluent-bit-${fluentbit_version}
+%{ else ~}
+  - dnf install -y fluent-bit
+%{ endif ~}
+%{ endif ~}
+%{ if install_dependencies && package_manager == "apt" ~}
 #Install fluentbit
   - curl https://packages.fluentbit.io/fluentbit.key | gpg --dearmor > /usr/share/keyrings/fluentbit-keyring.gpg
-  - echo "deb [signed-by=/usr/share/keyrings/fluentbit-keyring.gpg] https://packages.fluentbit.io/$(lsb_release --id --short | tr '[:upper:]' '[:lower:]')/$(lsb_release --codename --short) $(lsb_release --codename --short) main" >> /etc/apt/sources.list 
+  - echo "deb [signed-by=/usr/share/keyrings/fluentbit-keyring.gpg] https://packages.fluentbit.io/$(lsb_release --id --short | tr '[:upper:]' '[:lower:]')/$(lsb_release --codename --short) $(lsb_release --codename --short) main" >> /etc/apt/sources.list
   - apt-get update
 %{ if fluentbit_version != "" ~}
   - apt-get install -y fluent-bit=${fluentbit_version}

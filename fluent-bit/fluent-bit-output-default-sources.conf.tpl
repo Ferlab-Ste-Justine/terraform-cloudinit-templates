@@ -18,7 +18,13 @@
     Match_Regex        ${"(?:${join("|", concat([for service in fluentbit.inputs.systemd_services: service.tag], [for log_file in fluentbit.inputs.log_files: log_file.tag]))})"}
     Host               ${fluentbit.outputs.opensearch.host}
     Port               ${fluentbit.outputs.opensearch.port}
+%{ if fluentbit.outputs.opensearch.daily_index ~}
+    Logstash_Format     On
+    Logstash_Prefix     ${fluentbit.outputs.opensearch.index}
+    Logstash_DateFormat %Y.%m.%d
+%{ else ~}
     Index              ${fluentbit.outputs.opensearch.index}
+%{ endif ~}
     Suppress_Type_Name On
 
 %{ if fluentbit.outputs.opensearch.tls != null ~}
@@ -37,16 +43,16 @@
 %{ endif ~}
 
 %{ if fluentbit.outputs.opensearch.auth != null ~}
-%{ if fluentbit.outputs.opensearch.basic != null ~}
-    HTTP_User          ${fluentbit.outputs.opensearch.basic.username}
-    HTTP_Passwd        ${fluentbit.outputs.opensearch.basic.password}
+%{ if fluentbit.outputs.opensearch.auth.basic != null ~}
+    HTTP_User          ${fluentbit.outputs.opensearch.auth.basic.username}
+    HTTP_Passwd        ${fluentbit.outputs.opensearch.auth.basic.password}
 %{ endif ~}
-%{ if fluentbit.outputs.opensearch.aws != null ~}
+%{ if fluentbit.outputs.opensearch.auth.aws != null ~}
     AWS_Auth            On
-    AWS_Region          ${fluentbit.outputs.opensearch.aws.region}
-    AWS_Service_Name    ${fluentbit.outputs.opensearch.aws.service_name}
-%{ if fluentbit.outputs.opensearch.aws.role_arn != null ~}
-    AWS_Role_ARN        ${fluentbit.outputs.opensearch.aws.role_arn}
+    AWS_Region          ${fluentbit.outputs.opensearch.auth.aws.region}
+    AWS_Service_Name    ${fluentbit.outputs.opensearch.auth.aws.service_name}
+%{ if fluentbit.outputs.opensearch.auth.aws.role_arn != null ~}
+    AWS_Role_ARN        ${fluentbit.outputs.opensearch.auth.aws.role_arn}
 %{ endif ~}
 %{ endif ~}
 %{ endif ~}
