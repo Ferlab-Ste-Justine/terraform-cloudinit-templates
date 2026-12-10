@@ -39,6 +39,7 @@ output "configuration" {
     {
       install_dependencies           = var.install_dependencies
       package_manager                = var.package_manager
+      fluentbit_rpm_url              = var.fluentbit_rpm_url
       dynamic_config                 = var.dynamic_config
       fluentbit                      = var.fluentbit
       fluentbit_version              = var.fluentbit_version
