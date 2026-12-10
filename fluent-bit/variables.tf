@@ -34,9 +34,10 @@ variable "fluentbit" {
         ca_cert   = optional(string)
       }))
       opensearch = optional(object({
-        host   = string
-        port   = number
-        index  = string
+        host        = string
+        port        = number
+        index       = string
+        daily_index = optional(bool, false)
         tls = optional(object({
           ca_cert         = optional(string)
           client_cert     = optional(string)
@@ -58,6 +59,16 @@ variable "fluentbit" {
       }))
     })
   })
+}
+
+variable "package_manager" {
+  description = "Package manager of the host distribution: apt (Debian, Ubuntu) or dnf (Amazon Linux 2023)"
+  type        = string
+  default     = "apt"
+  validation {
+    condition     = contains(["apt", "dnf"], var.package_manager)
+    error_message = "package_manager must be apt or dnf."
+  }
 }
 
 variable "fluentbit_version" {

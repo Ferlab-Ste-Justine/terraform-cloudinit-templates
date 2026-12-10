@@ -38,6 +38,7 @@ output "configuration" {
     "${path.module}/user_data.yaml.tpl", 
     {
       install_dependencies           = var.install_dependencies
+      package_manager                = var.package_manager
       dynamic_config                 = var.dynamic_config
       fluentbit                      = var.fluentbit
       fluentbit_version              = var.fluentbit_version
