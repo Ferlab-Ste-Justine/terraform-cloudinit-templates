@@ -26,6 +26,7 @@
     Index              ${fluentbit.outputs.opensearch.index}
 %{ endif ~}
     Suppress_Type_Name On
+    Retry_Limit        ${fluentbit.outputs.opensearch.retry_limit}
 
 %{ if fluentbit.outputs.opensearch.tls != null ~}
     tls                on
