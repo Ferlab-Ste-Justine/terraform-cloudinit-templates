@@ -38,6 +38,7 @@ variable "fluentbit" {
         port        = number
         index       = string
         daily_index = optional(bool, false)
+        retry_limit = optional(number, 20)
         tls = optional(object({
           ca_cert         = optional(string)
           client_cert     = optional(string)
