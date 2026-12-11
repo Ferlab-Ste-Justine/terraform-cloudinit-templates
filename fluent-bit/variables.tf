@@ -84,6 +84,12 @@ variable "fluentbit_version" {
   default     = "4.1.1"
 }
 
+variable "state_dir" {
+  description = "Directory holding the input positions (tail and journal cursors); keep it on the same volume as the tailed files so a reprovisioned host does not replay them"
+  type        = string
+  default     = "/var/lib/fluent-bit"
+}
+
 variable "dynamic_config" {
   description = "Settings for dynamic configuration"
   type = object({
