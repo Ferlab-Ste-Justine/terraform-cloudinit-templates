@@ -135,19 +135,20 @@ write_files:
       [Install]
       WantedBy=multi-user.target
 
+runcmd:
 %{ if dependencies.install ~}
-packages:
-%{ for package in dependencies.packages.common ~}
-  - ${package}
-%{ endfor ~}
-%{ if node_type == "fe" ~}
-%{ for package in dependencies.packages.frontend ~}
-  - ${package}
-%{ endfor ~}
-%{ endif ~}
+  #Preparation: Dependencies (retried: the package lock can be held at boot by other installers, ex: ssm agents)
+  - |
+    for attempt in $(seq 1 30); do
+      if command -v dnf >/dev/null 2>&1; then
+        dnf -y install ${join(" ", concat(dependencies.packages.common, node_type == "fe" ? dependencies.packages.frontend : []))} && break
+      else
+        apt-get update && DEBIAN_FRONTEND=noninteractive apt-get -y install ${join(" ", concat(dependencies.packages.common, node_type == "fe" ? dependencies.packages.frontend : []))} && break
+      fi
+      sleep 10
+    done
 %{ endif ~}
 
-runcmd:
   #Preparation: Hostnames
 %{ if hosts_file_patch.enabled ~}
   - sed -i "1i $(hostname -I | awk '{print $1}') ${hosts_file_patch.fqdn}" /etc/hosts
