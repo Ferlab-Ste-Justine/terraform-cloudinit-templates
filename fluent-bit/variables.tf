@@ -84,8 +84,8 @@ variable "fluentbit_version" {
   default     = "4.1.1"
 }
 
-variable "state_dir" {
-  description = "Directory holding the input positions (tail and journal cursors); keep it on the same volume as the tailed files so a reprovisioned host does not replay them"
+variable "log_files_state_dir" {
+  description = "Directory holding the tail positions of log_files; keep it on the same volume as the tailed files so a reprovisioned host does not replay them (the journal cursor always stays in /var/lib/fluent-bit, with the journal)"
   type        = string
   default     = "/var/lib/fluent-bit"
 }

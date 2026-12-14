@@ -3,7 +3,7 @@
     Name           systemd
     Tag            ${service.tag}
     Systemd_Filter _SYSTEMD_UNIT=${service.service}
-    DB             ${state_dir}/systemd-services-db/${service.tag}
+    DB             /var/lib/fluent-bit/systemd-services-db/${service.tag}
     Mem_Buf_Limit  10MB
 %{ endfor ~}
 
@@ -13,7 +13,7 @@
     Tag              ${file.tag}
     Path             ${file.path}
     Path_Key         path
-    DB               ${state_dir}/log-files-db/${file.tag}
+    DB               ${log_files_state_dir}/log-files-db/${file.tag}
     Read_from_Head   ${file.read_from_head}
     Skip_Empty_Lines On
     Buffer_Chunk_Size  512k

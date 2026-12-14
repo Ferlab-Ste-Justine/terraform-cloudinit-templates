@@ -8,8 +8,8 @@ locals {
   fb_inputs_conf = templatefile(
     "${path.module}/fluent-bit-inputs.conf.tpl", 
     {
-      fluentbit      = var.fluentbit
-      state_dir      = var.state_dir
+      fluentbit           = var.fluentbit
+      log_files_state_dir = var.log_files_state_dir
     }
   )
   fb_default_variables_conf = templatefile(
@@ -44,7 +44,7 @@ output "configuration" {
       dynamic_config                 = var.dynamic_config
       fluentbit                      = var.fluentbit
       fluentbit_version              = var.fluentbit_version
-      state_dir                      = var.state_dir
+      log_files_state_dir            = var.log_files_state_dir
       fb_service_conf                = local.fb_service_conf
       fb_inputs_conf                 = local.fb_inputs_conf
       fb_default_variables_conf      = local.fb_default_variables_conf
