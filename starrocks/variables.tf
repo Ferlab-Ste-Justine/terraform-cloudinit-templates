@@ -102,6 +102,24 @@ variable "be_storage_root_path" {
   type        = string
 }
 
+variable "auto_join" {
+  description = "Register the node (be or cn) in the established cluster when its service starts and remove it when the service stops, so that scaling the cluster needs no manual ALTER SYSTEM; the root password is read at run time from the sourced shell file"
+  type = object({
+    enabled    = optional(bool, false)
+    seed_hosts = optional(list(string), [])
+    root_password = optional(object({
+      shell_source  = string
+      variable_name = optional(string, "ROOT_PW")
+    }))
+  })
+  default = {}
+
+  validation {
+    condition     = !var.auto_join.enabled || (length(var.auto_join.seed_hosts) > 0 && var.auto_join.root_password != null)
+    error_message = "auto_join needs seed_hosts (frontend fqdns) and root_password.shell_source when enabled."
+  }
+}
+
 variable "cn_config" {
   description = "Starrocks cn (shared-data compute node) configuration"
   type = object({

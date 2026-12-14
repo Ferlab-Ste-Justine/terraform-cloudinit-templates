@@ -12,6 +12,16 @@ output "configuration" {
       fe_config            = var.fe_config
       be_storage_root_path = var.be_storage_root_path
       cn_config            = var.cn_config
+      auto_join            = var.auto_join
+      cluster_membership_script = var.auto_join.enabled ? templatefile(
+        "${path.module}/cluster-membership.sh.tpl",
+        {
+          seed_hosts    = var.auto_join.seed_hosts
+          root_password = var.auto_join.root_password
+          self_host     = var.hosts_file_patch.fqdn
+          node_kind     = var.node_type == "cn" ? "COMPUTE NODE" : "BACKEND"
+        }
+      ) : ""
       ranger_audit_conf    = var.fe_config.ranger != null ? file("${path.module}/ranger-starrocks-audit.xml") : ""
       ranger_security_conf = var.fe_config.ranger != null ? templatefile(
         "${path.module}/ranger-starrocks-security.xml.tpl",

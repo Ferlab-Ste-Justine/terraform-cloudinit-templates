@@ -73,6 +73,34 @@ write_files:
     content: |
       ${indent(6, fe_guarded_start_script)}
 %{ endif ~}
+%{ if auto_join.enabled ~}
+  - path: /opt/starrocks/cluster-membership.sh
+    owner: root:root
+    permissions: "0700"
+    content: |
+      ${indent(6, cluster_membership_script)}
+  - path: /etc/systemd/system/starrocks-cluster-join.service
+    owner: root:root
+    permissions: "0444"
+    content: |
+      [Unit]
+      Description="StarRocks cluster membership: join on start, leave on stop"
+      Requires=starrocks.service
+      After=starrocks.service
+      PartOf=starrocks.service
+
+      [Service]
+      Type=oneshot
+      RemainAfterExit=yes
+      ExecStart=/opt/starrocks/cluster-membership.sh join
+      ExecStop=/opt/starrocks/cluster-membership.sh leave
+      TimeoutStartSec=15min
+      TimeoutStopSec=2min
+      EnvironmentFile=/opt/starrocks.env
+
+      [Install]
+      WantedBy=multi-user.target
+%{ endif ~}
   - path: /etc/systemd/system/starrocks.service
     owner: root:root
     permissions: "0444"
@@ -267,6 +295,9 @@ runcmd:
   - chown -R starrocks:starrocks starrocks
   - systemctl enable starrocks
   - systemctl start starrocks
+%{ if auto_join.enabled ~}
+  - systemctl enable --now starrocks-cluster-join
+%{ endif ~}
 
   #Setup
 %{ if node_type == "fe" && fe_config.initial_leader.enabled ~}
