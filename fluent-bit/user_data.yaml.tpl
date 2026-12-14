@@ -166,10 +166,10 @@ runcmd:
   - apt-get install -y fluent-bit
 %{ endif ~}
 %{ endif ~}
-  - mkdir -p ${state_dir}/systemd-services-db
-  - chmod 700 ${state_dir}/systemd-services-db
-  - mkdir -p ${state_dir}/log-files-db
-  - chmod 700 ${state_dir}/log-files-db
+  - mkdir -p /var/lib/fluent-bit/systemd-services-db
+  - chmod 700 /var/lib/fluent-bit/systemd-services-db
+  - mkdir -p ${log_files_state_dir}/log-files-db
+  - chmod 700 ${log_files_state_dir}/log-files-db
 %{ if dynamic_config.enabled ~}
   - cp /etc/fluent-bit-customization/default-config/dynamic.conf /etc/fluent-bit/fluent-bit.conf
 %{ else ~}
@@ -177,6 +177,7 @@ runcmd:
 %{ endif ~}
   - chown -R fluentbit:fluentbit /etc/fluent-bit-customization
   - chown -R fluentbit:fluentbit /etc/fluent-bit
-  - chown -R fluentbit:fluentbit ${state_dir}
+  - chown -R fluentbit:fluentbit /var/lib/fluent-bit
+  - chown -R fluentbit:fluentbit ${log_files_state_dir}
   - systemctl enable fluent-bit.service
   - systemctl start fluent-bit.service
