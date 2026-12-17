@@ -80,5 +80,6 @@ runcmd:
   - chmod +x /usr/local/bin/envoy
 %{ endif ~}
   - chown -R ${reverse_proxy.user.name}:${reverse_proxy.user.name} /etc/http-security-reverse-proxy
+  - setcap CAP_NET_BIND_SERVICE=+eip /usr/local/bin/envoy
   - systemctl enable http-security-reverse-proxy
   - systemctl start http-security-reverse-proxy
